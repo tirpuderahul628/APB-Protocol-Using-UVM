@@ -1,0 +1,88 @@
+task start_reset(int rst_time);
+   virtual apb_interface vif;
+   $display("Entered rest task === %0t",$time);
+   if(!uvm_config_db#(virtual apb_interface)::get(null,"","vif",vif))
+      `uvm_fatal("TEST_FATAL","no interface access")
+   vif.rst_n = 1'b0;
+   `uvm_info("START_RESET",$sformatf("****Rest Applied****"),UVM_LOW);
+   #(rst_time);
+   `uvm_info("END_RESET",$sformatf("****Rest Removed****"),UVM_LOW); 
+   vif.rst_n = 1'b1;
+$display("releasing reset task === %0t",$time);
+endtask
+
+
+class apb_reset_sequence extends apb_sequence;
+`uvm_object_utils(apb_reset_sequence)
+apb_trans tr;
+apb_env env;
+
+function new(string name="apb_reset_sequence"); 
+   super.new(name);
+endfunction
+
+task body();
+
+   `uvm_info(get_type_name(),"Starting RESET SEQUENCE",UVM_MEDIUM) 
+      fork 
+      begin
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      `uvm_do_with(tr,{tr.pwrite==1'b1;})
+      #20;
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      `uvm_do_with(tr,{tr.pwrite==1'b0;})
+      #50;
+      end
+      begin
+       #100 start_reset(40);
+       #200 start_reset(40);
+       #350 start_reset(40);
+      end
+      join
+endtask
+endclass
+
+
+class apb_reset_test extends apb_base_test;
+`uvm_component_utils(apb_reset_test);
+apb_reset_sequence rst_seq;
+
+
+function new(string name = "apb_reset_test", uvm_component parent=null);
+   super.new(name,parent);
+endfunction
+
+virtual function void build_phase(uvm_phase phase);
+   super.build_phase(phase);
+   rst_seq = apb_reset_sequence::type_id::create("rst_seq");
+endfunction
+
+virtual task run_phase(uvm_phase phase);
+   `uvm_info("apb_reset_test",$sformatf("This is apb_reset_test in run phase"),UVM_HIGH);
+   phase.raise_objection(this);
+   rst_seq.start(env.m_agent.m_seqr);
+   phase.drop_objection(this);
+endtask: run_phase
+
+function void end_of_elaboration();
+   uvm_top.print_topology();
+   uvm_report_info(get_full_name(),"END_OF_ELABORATION",UVM_LOW);
+endfunction
+
+endclass

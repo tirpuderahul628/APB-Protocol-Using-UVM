@@ -27,8 +27,8 @@ All 10 test cases executed with **0 Errors / 0 Warnings**:
 
 ```plaintext
 APB-Protocol-Using-UVM/
-├── env/     # UVM environment, agent, driver, monitor, scoreboard, coverage
+├── env/     # UVM environment, agent, driver, monitor, scoreboard, coverage and interface 
 ├── rtl/     # APB Slave DUT / RTL files
 ├── sim/     # Simulation scripts, filelists, and log files
 ├── test/    # Test library (standard & zero-wait test suites)
-└── top/     # Testbench top module and APB interface
+└── top/     # Testbench top module

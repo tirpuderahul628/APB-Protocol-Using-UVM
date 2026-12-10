@@ -1,4 +1,26 @@
 class apb_write_read_sequence extends apb_sequence;
+  `uvm_object_utils(apb_write_read_sequence)
+  apb_trans tr;
+  apb_env env;
+
+  bit [31:0] addr_list[] = '{32'hfa, 32'hfb, 32'hfc, 32'hfd, 32'hfe, 32'hff, 32'haa, 32'hab, 32'hac, 32'had};
+
+  function new(string name = "apb_write_read_sequence");
+    super.new(name);
+  endfunction : new
+
+  task body();
+    foreach (addr_list[i]) begin    // Write to all addresses
+      `uvm_do_with(tr, {tr.pwrite == 1'b1; tr.paddr == addr_list[i];})
+    end
+
+    foreach (addr_list[i]) begin    // Read from all addresses
+      `uvm_do_with(tr, {tr.pwrite == 1'b0; tr.pwdata == 0; tr.paddr == addr_list[i];})
+    end
+  endtask
+endclass
+
+/*class apb_write_read_sequence extends apb_sequence;
 `uvm_object_utils(apb_write_read_sequence)
 apb_trans tr;
 apb_env env;
@@ -31,7 +53,7 @@ task body();
    `uvm_do_with(tr,{tr.pwrite==1'b0; tr.pwdata==0; tr.paddr==32'hac;}) //read
    `uvm_do_with(tr,{tr.pwrite==1'b0; tr.pwdata==0; tr.paddr==32'had;}) //read
 endtask
-endclass
+endclass*/
 
 
 
